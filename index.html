@@ -1,0 +1,171 @@
+<!doctype html><html font-size="16px"><head><meta charset="utf-8"/><meta httpequiv="X-UA-Compatible" content="IE=edge"/><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1.00001,viewport-fit=cover"/><title>OneKey</title><meta name="theme-color" content="#ffffff"/><style>/* add global styles to packages/shared/src/web/index.css */</style><script>// >>>>>>> automatic copy code from preload-html-head.js <<<<<<<<<
+            // oxlint-disable unicorn/prefer-global-this
+
+/*
+- packages/shared/src/web/index.html.ejs
+- packages/kit/src/store/reducers/settings.ts # setThemePreloadToLocalStorage
+- apps/ext/src/assets/preload-html-head.js
+ */
+(function () {
+  // Keep startup time stamp for ext without relying on inline scripts (blocked by CSP).
+  if (typeof window.$$onekeyStartupTimeAt === 'undefined') {
+    window.$$onekeyStartupTimeAt = Date.now();
+  }
+
+  // $$onekeyPerfTrace start ----------------------------------------------
+  window.$$onekeyPerfTrace = {
+    timeline: [],
+    log: ({ name, payload }) => {
+      const lastStat =
+        window.$$onekeyPerfTrace.timeline[
+          window.$$onekeyPerfTrace.timeline.length - 1
+        ];
+      const perfNow = window.performance.now();
+      const time = new Date().toLocaleString();
+      window.$$onekeyPerfTrace.timeline.push({
+        lag: parseInt(String(lastStat ? perfNow - lastStat.elapsed : 0), 10),
+        name,
+        time,
+        elapsed: parseInt(String(perfNow), 10),
+        payload,
+      });
+      // keep limited array length to avoid memory leak
+      window.$$onekeyPerfTrace.timeline =
+        window.$$onekeyPerfTrace.timeline.slice(-200);
+    },
+  };
+  window.$$onekeyPerfTrace?.log({
+    name: 'APP_START: preload-html-head.js start',
+  });
+  // $$onekeyPerfTrace end ----------------------------------------------
+
+  // Record html render time for ext without inline scripts.
+  // (The element exists by DOMContentLoaded at the latest.)
+  try {
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        const rootElement = document.getElementById('root');
+        if (rootElement) {
+          rootElement.setAttribute(
+            'data-html-render-time',
+            Date.now().toString(),
+          );
+        }
+      },
+      { once: true },
+    );
+  } catch (_error) {
+    // noop
+  }
+
+  // themePreload start ----------------------------------------------
+  const theme = localStorage.getItem('ONEKEY_THEME_PRELOAD');
+  // packages/components/tamagui.config.ts
+  // lightColors.bgApp
+  const lightColor = '#ffffff';
+  // packages/components/tamagui.config.ts
+  // darkColors.bgApp
+  const darkColor = '#0f0f0f';
+  function applyThemeColor(color) {
+    document.documentElement.style.backgroundColor = color;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', color);
+    }
+  }
+  if (theme === 'dark') {
+    applyThemeColor(darkColor);
+  } else if (theme === 'light') {
+    applyThemeColor(lightColor);
+  } else if (window.matchMedia) {
+    var color = window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? darkColor
+      : lightColor;
+    applyThemeColor(color);
+  } else {
+    applyThemeColor(lightColor);
+  }
+  // themePreload end ----------------------------------------------
+
+  // optimizeResize start ----------------------------------------------
+  /* TEST CODE
+const handler = ()=>console.log('ffffff');
+window.addEventListener('resize', handler);
+window.removeEventListener('resize',handler);
+   */
+  function debounce(func, timeout = 600) {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        func.apply(this, args);
+      }, timeout);
+    };
+  }
+  function optimizeResize() {
+    const resizeEventMap = new Map();
+    window.$$onekeyWindowResizeEventMap = resizeEventMap;
+    // @ts-ignore
+    window.addEventListenerOld = window.addEventListener;
+    window.removeEventListenerOld = window.removeEventListener;
+    window.addEventListener = (eventName, handler) => {
+      if (eventName === 'resize') {
+        const debouncedHandler = debounce(handler, 300);
+        resizeEventMap.set(handler, debouncedHandler);
+        window.addEventListenerOld(eventName, debouncedHandler);
+      } else {
+        // @ts-ignore
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+        window.addEventListenerOld(eventName, handler);
+      }
+    };
+    window.removeEventListener = (eventName, handler) => {
+      if (eventName === 'resize') {
+        const debouncedHandler = resizeEventMap.get(handler);
+        if (debouncedHandler) {
+          resizeEventMap.delete(handler);
+          window.removeEventListenerOld(eventName, debouncedHandler);
+        }
+      } else {
+        // @ts-ignore
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+        window.removeEventListenerOld(eventName, handler);
+      }
+    };
+  }
+
+  try {
+    optimizeResize();
+  } catch (_error) {
+    // const e = error as Error | undefined;
+  } finally {
+    // noop
+  }
+  // optimizeResize end ----------------------------------------------
+})();</script><script>if (typeof window.$$onekeyStartupTimeAt === 'undefined') {
+            window.$$onekeyStartupTimeAt = Date.now();
+          }</script><link rel="icon" href="https://app.onekeytest.com/favicon.png" integrity="sha384-sT0QzRGveBWOFMGIwBOIlndwOZs/ZcqHiB9Nsgk8hDv5y+mVvkF5TpGDR3ek/UtS" crossorigin="anonymous"><script defer="defer" src="https://app.onekeytest.com/vendor-react.779a89d901.bundle.js" integrity="sha384-EUTiA1QJc/RnozzbTfAXdeLpij9MSOT4w3diF/5RjqQy+nXfNLC7f4UUbWqt7RQG" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/vendor-lodash.ab90a352a1.bundle.js" integrity="sha384-WPkGRT2D5R1xEcB6yDIJ36HOpZlJW9u91WQ+Pc8+ifq1wI1bDhcH8X1r4du5XEht" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/vendor-network.abc2542c75.bundle.js" integrity="sha384-zW9hqBi7m2oKES32/KiebzZt2vx4ML/l/91aTHnPZVG1ZVWqqox2a/iFPXeJe1M/" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/vendor-crypto.cdd60c62.780876ffb4.bundle.js" integrity="sha384-XKUMJFMRCH/kWihdE9upktsJVPxkHaciAyUeHXYLGynx6VESFWwIy7563rA69Ae+" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/vendor-crypto.49d0a293.32a24a9a53.bundle.js" integrity="sha384-NaoOSn6VTzBzkSjw/BXV8rIowhZcF3LTsZsQ/3BHKZXow//lQSSkM5/qCg70XWk1" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/36808.c6c2a817a4.bundle.js" integrity="sha384-YXceIZnDkx3A/1oUHJPhWwPHRcY/3z9O3VMuGhUVijY1w3cIZrMnZsfllufnBvWP" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/2476.ec41767bd5.bundle.js" integrity="sha384-H5ggx58KI3+jE2DA2vuMAimU/6X3zwXSvqgleYNZAg58EBi8r97Y8S1OYUgpv0Xi" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/69104.127a806e80.bundle.js" integrity="sha384-Dx+bjG5lsAgi2vGw1A0nybkLbTs2ANMegYWKoIGPiv0ceR+3TpQnNswy2xvzXsqj" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/45483.1fb16998af.bundle.js" integrity="sha384-eJZy98M5U+an9mgeqfLRoZHyiJ16a6FMUMlghoOPLKVbW1a2zBO5uvXuYKtavFj6" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/91920.1b697d51a0.bundle.js" integrity="sha384-ST6qC3HM0WZnXXTe8TYsUbWCGbkAgEq2VrnLRoDrmg7XrpgvLru/0Y0VzU6+j8vm" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/61947.ceadaa8509.bundle.js" integrity="sha384-Qac31/y4vBODLYs7Zq4fgbQKhkuhI18mlu1ULHuzs27tb2AfCvmc5UzWz0GCAfYx" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/85935.2f379cd93f.bundle.js" integrity="sha384-q4ELQGtr+hKT1XdVcBPUdIQhWpxDHprwI1EgQPkqq5HVAILR5rK2weTNyTtsq2Uh" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/35371.db4878c0c4.bundle.js" integrity="sha384-7DbPLkQJSBvQRsVklQLvaXXrbyzXV1SLWpefEQcRE4iWOGy7E4ve3b98A+0KKJMU" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/99245.1cbe72b88c.bundle.js" integrity="sha384-KQQW4JgX76x0VgKO53L0RaGD7AaIKhEcZq8pML2oIExfaBjlkph0oSdpZIQMOxy7" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/61.945151d16e.bundle.js" integrity="sha384-pai69TWJaNTKVe7+NSj9vSYvHzL9Ifu9gVSSBriuce49Ru+2mIKkEY4xCMro/iO4" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/90977.8aca4f7850.bundle.js" integrity="sha384-sW6Ja/0BnCo9gRWJcTehfdNtwNZ+a1kC39HWA+ALvol5yVai8X2mFjWX+rxeRr8Z" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/20092.023382f486.bundle.js" integrity="sha384-/PT8hSNcKErmt2564gKkOuxT9mG3lJv4I42cdF4YhiU81y5SXc9Rvcw9lg0MsbVr" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/69520.0014cf4783.bundle.js" integrity="sha384-KIgt+ICdwSO4780XUKDMM6nDMZcIHTPYsv6Tn1hSnDHOVA5sNrxMraTMVxAnmenZ" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/65716.3ca6153e81.bundle.js" integrity="sha384-2uPr+4iSrCdXOHlxT0V/lExJT7ye6EfVccvf4m+/yoz5ErbX+wmckiDQXrkzVdvo" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/50130.31962f3d20.bundle.js" integrity="sha384-MLObU9t/TD1aBDb2v39baAJuMZ2NEJZo3XaZBSYdL914Fd9YccSHluKl53p6s6O9" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/39679.0ebca88c09.bundle.js" integrity="sha384-NVVrQ35BEPGfzXH1DdvaTtlaAgS5E2bp2jfI37LCUrZurgeBROfVAHHtFG4pWxZc" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/72938.29f6a44d74.bundle.js" integrity="sha384-VUKQk8TrqmuAT+uTu5jO732z1lbg0Xj23T7hUgwEWxWuaeN20bEU67i/2VIeCGRM" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/main.d5ef20ee.38175ec0d6.bundle.js" integrity="sha384-pXTm65+ogNmkm6dm2HHoOfB+292FxVx0qdmDqMZb/z5CdOVBTNiBOttBj2PeFtWq" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/main.720be5d3.408cd85520.bundle.js" integrity="sha384-Aj466xpbiwnBYs6ONvcRGILuPwkoL6N8nG3zF8ys2GPF0j6QZNW4xpCSWeLbzCcA" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/main.7b255210.a0b1a974ba.bundle.js" integrity="sha384-n1C8f6COALRdJzxdWHCVxmJOJzQIKCreEUb3NijVEBcF8r3UkPULMPwHZ7p2WAZC" crossorigin="anonymous"></script><script defer="defer" src="https://app.onekeytest.com/main.7a258b17.98eb749b76.bundle.js" integrity="sha384-VGkxPWy6w99niFhRMpgZBYALKXuXtODKVuC66VCUa8JIdt+7pJIqgBGLZe+3dmDJ" crossorigin="anonymous"></script></head><body class="onekey-body" data-platform="web" data-browser="" data-filename="-not-correct-in-ext"><noscript><form action="" style="background-color: #fff;
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 9999;"><div style="font-size: 18px;
+            font-family: Helvetica, sans-serif;
+            line-height: 24px;
+            margin: 10%;
+            width: 80%;"><p>Oh no! It looks like JavaScript is not enabled in your browser.</p><p style="margin: 20px 0"><button type="submit" style="background-color: #4630eb;
+                border-radius: 100px;
+                border: none;
+                box-shadow: none;
+                color: #fff;
+                cursor: pointer;
+                font-weight: bold;
+                line-height: 20px;
+                padding: 6px 16px;">Reload</button></p></div></form></noscript><div id="root"></div><script>(()=>{
+          const rootElement = document.getElementById('root');
+          if (rootElement) {
+            rootElement.setAttribute('data-html-render-time', Date.now().toString());
+          }
+        })();</script></body></html>
